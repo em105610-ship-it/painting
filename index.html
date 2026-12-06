@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متجر ألوان – أدوات المرسم</title>
+<style>
+:root{--bg:#fff5f8;--card:#fff;--pink:#f48fb1;--pink-d:#d81b60;--soft:#fde0ea;--text:#4a2433;--muted:#8a5a6b;--line:#f8c9d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1620;--card:#3a1f2c;--soft:#4d2a3a;--text:#ffe9f0;--muted:#e6b3c6;--line:#6b3a50;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#f8bbd0,#f48fb1);color:#4a1530;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{margin:0;font-size:1.3rem}
+.cartbtn{background:#fff;color:var(--pink-d);border:0;border-radius:24px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:1rem}
+.hero{text-align:center;padding:34px 16px 18px}
+.hero h2{margin:0 0 8px;font-size:1.7rem;color:var(--pink-d)}
+.hero p{margin:0;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:20px;padding:7px 16px;cursor:pointer;font-size:.95rem}
+.tab.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;max-width:1100px;margin:0 auto;padding:10px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1;display:block;background:var(--soft)}
+.info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{margin:0;font-size:1rem}
+.price{color:var(--pink-d);font-weight:700}
+.add{margin-top:auto;background:var(--pink);color:#fff;border:0;border-radius:10px;padding:9px;font-size:.95rem;cursor:pointer}
+.add:hover{background:var(--pink-d)}
+#panel{position:fixed;inset:0;background:rgba(74,36,51,.45);display:none;z-index:10}
+#panel.open{display:block}
+.drawer{position:absolute;top:0;bottom:0;left:0;width:min(400px,100%);background:var(--bg);padding:16px;overflow-y:auto;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row span.n{flex:1;font-size:.95rem}
+.q{width:28px;height:28px;border-radius:50%;border:1px solid var(--pink);background:var(--card);color:var(--pink-d);cursor:pointer;font-size:1rem}
+.drawer input,.drawer textarea{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+.total{font-weight:700;font-size:1.1rem;margin:14px 0;color:var(--pink-d)}
+.send{display:block;width:100%;text-align:center;background:#25d366;color:#fff;border:0;border-radius:12px;padding:12px;font-size:1.05rem;font-weight:700;cursor:pointer;text-decoration:none}
+.close{background:none;border:0;font-size:1.5rem;cursor:pointer;color:var(--text)}
+footer{text-align:center;padding:24px 16px 32px;color:var(--muted);background:var(--soft)}
+footer a{color:var(--pink-d);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header><h1>🎨 متجر ألوان</h1><button class="cartbtn" id="open">🛒 السلة (<span id="cnt">0</span>)</button></header>
+<section class="hero"><h2>كل ما يحتاجه الرسام في مكان واحد</h2><p>ألوان • فراشي • كانفس • أدوات مرسم بأسعار مناسبة</p></section>
+<nav class="tabs" id="tabs"></nav>
+<main class="grid" id="grid"></main>
+<footer>للطلب والاستفسار: <a href="tel:0786055406" dir="ltr">0786055406</a><br>الأسعار بالدينار الأردني</footer>
+
+<div id="panel"><div class="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">سلة المشتريات</h2><button class="close" id="close">✕</button></div>
+  <div id="items"></div>
+  <div class="total" id="total"></div>
+  <input id="nm" placeholder="الاسم">
+  <input id="ad" placeholder="العنوان / المنطقة">
+  <textarea id="nt" rows="2" placeholder="ملاحظات (اختياري)"></textarea>
+  <div style="height:12px"></div>
+  <button class="send" id="send">إرسال الطلب عبر واتساب 📲</button>
+  <p style="font-size:.85rem;color:var(--muted)">سيصل الطلب إلى الرقم 0786055406</p>
+</div></div>
+
+<script>
+const PHONE="962786055406";
+const P=[
+{id:1,n:"طقم ألوان أكريليك 12 لون",p:4.5,c:"ألوان",t:"tube",k:"#e91e63"},
+{id:2,n:"طقم ألوان زيتية 12 أنبوب",p:9,c:"ألوان",t:"tube",k:"#ff7043"},
+{id:3,n:"ألوان مائية 24 قرص",p:6,c:"ألوان",t:"pal",k:"#7e57c2"},
+{id:4,n:"طقم فراشي 10 قطع",p:3.5,c:"فراشي",t:"brush",k:"#ab47bc"},
+{id:5,n:"فراشي مسطحة 5 قطع",p:2.5,c:"فراشي",t:"brush",k:"#26a69a"},
+{id:6,n:"فرشاة ناعمة للتفاصيل",p:0.75,c:"فراشي",t:"brush",k:"#42a5f5"},
+{id:7,n:"كانفس 30×40 سم",p:2.5,c:"كانفس",t:"canvas",k:"#f06292"},
+{id:8,n:"كانفس 50×70 سم",p:6,c:"كانفس",t:"canvas",k:"#ec407a"},
+{id:9,n:"3 كانفس صغيرة 20×30",p:4,c:"كانفس",t:"canvas",k:"#f48fb1"},
+{id:10,n:"دفتر رسم A4",p:3,c:"أدوات",t:"book",k:"#8d6e63"},
+{id:11,n:"باليت خشبية",p:1.5,c:"أدوات",t:"pal",k:"#d4a373"},
+{id:12,n:"حامل رسم خشبي (سبورة)",p:15,c:"أدوات",t:"easel",k:"#a1887f"},
+{id:13,n:"أقلام رصاص رسم 12 قلم",p:2,c:"أدوات",t:"pencil",k:"#ffb300"}
+];
+function art(t,k){
+ const w='<rect width="200" height="200" fill="#fde0ea"/>';let s='';
+ if(t=="tube")s='<rect x="30" y="70" width="30" height="90" rx="6" fill="'+k+'"/><rect x="75" y="60" width="30" height="100" rx="6" fill="#ffb74d"/><rect x="120" y="75" width="30" height="85" rx="6" fill="#4db6ac"/><rect x="34" y="55" width="22" height="16" fill="#cfd8dc"/><rect x="79" y="45" width="22" height="16" fill="#cfd8dc"/><rect x="124" y="60" width="22" height="16" fill="#cfd8dc"/>';
+ else if(t=="brush")s='<g transform="rotate(35 100 100)"><rect x="92" y="30" width="16" height="110" rx="6" fill="#d4a373"/><rect x="90" y="120" width="20" height="26" fill="#cfd8dc"/><path d="M90 146h20l-4 34h-12z" fill="'+k+'"/></g>';
+ else if(t=="pal")s='<path d="M100 35c-48 0-75 30-70 62 5 34 40 40 62 32 14-5 8-22 24-22 30 0 44-12 44-34 0-24-26-38-60-38z" fill="#f5deb3"/><circle cx="70" cy="80" r="11" fill="'+k+'"/><circle cx="105" cy="68" r="11" fill="#ef5350"/><circle cx="138" cy="85" r="11" fill="#66bb6a"/><circle cx="75" cy="115" r="11" fill="#ffee58"/><circle cx="108" cy="52" r="0"/>';
+ else if(t=="canvas")s='<rect x="35" y="40" width="130" height="120" fill="#fff" stroke="'+k+'" stroke-width="8"/><path d="M45 140l30-40 20 25 25-35 30 50z" fill="'+k+'" opacity=".6"/><circle cx="130" cy="70" r="12" fill="#ffd54f"/>';
+ else if(t=="book")s='<rect x="50" y="30" width="100" height="140" rx="6" fill="'+k+'"/><rect x="62" y="30" width="88" height="140" rx="4" fill="#fff8f0"/><path d="M75 70h60M75 90h60M75 110h40" stroke="#f48fb1" stroke-width="4"/>';
+ else if(t=="easel")s='<path d="M100 30L55 175M100 30l45 145M100 30v145" stroke="'+k+'" stroke-width="8" fill="none"/><rect x="60" y="60" width="80" height="60" fill="#fff" stroke="#f48fb1" stroke-width="5"/><rect x="55" y="125" width="90" height="8" fill="'+k+'"/>';
+ else if(t=="pencil")s='<g transform="rotate(-30 100 100)"><rect x="40" y="88" width="100" height="24" fill="'+k+'"/><path d="M140 88l30 12-30 12z" fill="#f5deb3"/><path d="M160 96l10 4-10 4z" fill="#444"/><rect x="30" y="88" width="12" height="24" fill="#f48fb1"/></g>';
+ return "data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">'+w+s+'</svg>');
+}
+const cats=["الكل",...new Set(P.map(x=>x.c))];
+let cur="الكل",cart={};
+const $=i=>document.getElementById(i);
+const fmt=n=>n.toFixed(2).replace(/\.00$/,"")+" د.أ";
+function tabs(){$("tabs").innerHTML=cats.map(c=>'<button class="tab'+(c==cur?' on':'')+'" data-c="'+c+'">'+c+'</button>').join("");}
+function grid(){$("grid").innerHTML=P.filter(x=>cur=="الكل"||x.c==cur).map(x=>'<div class="card"><img alt="'+x.n+'" src="'+art(x.t,x.k)+'"><div class="info"><h3>'+x.n+'</h3><div class="price">'+fmt(x.p)+'</div><button class="add" data-id="'+x.id+'">أضف للسلة</button></div></div>').join("");}
+function sum(){return Object.entries(cart).reduce((s,[id,q])=>s+q*P.find(x=>x.id==id).p,0);}
+function draw(){
+ const e=Object.entries(cart);
+ $("cnt").textContent=e.reduce((s,[,q])=>s+q,0);
+ $("items").innerHTML=e.length?e.map(([id,q])=>{const x=P.find(y=>y.id==id);return '<div class="row"><span class="n">'+x.n+'<br><small>'+fmt(x.p)+'</small></span><button class="q" data-m="'+id+'">−</button><b>'+q+'</b><button class="q" data-p="'+id+'">+</button></div>'}).join(""):'<p style="color:var(--muted)">السلة فارغة</p>';
+ $("total").textContent="المجموع: "+fmt(sum());
+}
+document.addEventListener("click",e=>{
+ const t=e.target;
+ if(t.dataset.c){cur=t.dataset.c;tabs();grid();}
+ if(t.dataset.id){cart[t.dataset.id]=(cart[t.dataset.id]||0)+1;draw();}
+ if(t.dataset.p){cart[t.dataset.p]++;draw();}
+ if(t.dataset.m){if(--cart[t.dataset.m]<=0)delete cart[t.dataset.m];draw();}
+});
+$("open").onclick=()=>$("panel").classList.add("open");
+$("close").onclick=()=>$("panel").classList.remove("open");
+$("panel").onclick=e=>{if(e.target.id=="panel")$("panel").classList.remove("open");};
+$("send").onclick=()=>{
+ const e=Object.entries(cart);
+ if(!e.length){$("total").textContent="أضف منتجات للسلة أولاً";return;}
+ let m="طلب جديد من متجر ألوان 🎨\n\n"+e.map(([id,q])=>{const x=P.find(y=>y.id==id);return "• "+x.n+" × "+q+" = "+fmt(q*x.p)}).join("\n");
+ m+="\n\nالمجموع: "+fmt(sum());
+ if($("nm").value)m+="\nالاسم: "+$("nm").value;
+ if($("ad").value)m+="\nالعنوان: "+$("ad").value;
+ if($("nt").value)m+="\nملاحظات: "+$("nt").value;
+ window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(m),"_blank");
+};
+tabs();grid();draw();
+</script>
+</body>
+</html>
